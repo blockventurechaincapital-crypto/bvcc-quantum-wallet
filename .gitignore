@@ -1,0 +1,23 @@
+# Dependencies and build output
+node_modules/
+BVCC_Quantum_Wallet_Account/out/
+BVCC_Quantum_Wallet_Account/cache/
+BVCC_Quantum_Wallet_Account/broadcast/
+__pycache__/
+
+# Written by `forge test` (test/Gas.t.sol)
+BVCC_Quantum_Wallet_Account/evidence/gas-report*.json
+
+# Touch recordings made with BVCC_Touch_Entropy/collect-touch.ps1
+BVCC_Touch_Entropy/data/
+
+# Local files
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Raw RNG captures of BVCC_Hardware_Entropy_Benchmark (large; the analyses are kept)
+BVCC_Hardware_Entropy_Benchmark/results/*/*.bin

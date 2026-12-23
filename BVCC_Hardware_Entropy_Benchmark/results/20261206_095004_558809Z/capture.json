@@ -1,0 +1,47 @@
+[
+  {
+    "file": "rng_off.bin",
+    "mode": "OFF",
+    "blocks": 1000,
+    "bytes": 32000,
+    "frames_crc_verified": 32,
+    "sha256": "79cfef3b6d232ec97b358a02e318d262f45d930084b0711f9e7ee94e49ab5df7",
+    "esp_generation_seconds": 0.203286,
+    "mean_generation_us_per_block": 203.286,
+    "constant_blocks": 0,
+    "consecutive_repeated_blocks": 0,
+    "wall_seconds": 1.139999999999418,
+    "start_info": "INFO mode=OFF source=0 uptime_us=1824987 reset_reason=3",
+    "end_info": "INFO mode=OFF source=0 uptime_us=2961987 reset_reason=3"
+  },
+  {
+    "file": "rng_on.bin",
+    "mode": "ON",
+    "blocks": 1000,
+    "bytes": 32000,
+    "frames_crc_verified": 32,
+    "sha256": "430efcad0070ffa286fe0776e91a21c2e6d4ccdaad97ad9577263706f385291f",
+    "esp_generation_seconds": 0.235703,
+    "mean_generation_us_per_block": 235.703,
+    "constant_blocks": 0,
+    "consecutive_repeated_blocks": 0,
+    "wall_seconds": 1.1719999999995707,
+    "start_info": "INFO mode=ON source=0 uptime_us=1824975 reset_reason=3",
+    "end_info": "INFO mode=ON source=0 uptime_us=2995975 reset_reason=3"
+  },
+  {
+    "file": "rng_always.bin",
+    "mode": "ALWAYS",
+    "blocks": 1000,
+    "bytes": 32000,
+    "frames_crc_verified": 32,
+    "sha256": "60c3cbb0c8247c72395e26fa9db35150d6fdd3a4a98bcced55c5621e7cb58e4f",
+    "esp_generation_seconds": 0.203086,
+    "mean_generation_us_per_block": 203.086,
+    "constant_blocks": 0,
+    "consecutive_repeated_blocks": 0,
+    "wall_seconds": 1.125,
+    "start_info": "INFO mode=ALWAYS source=1 uptime_us=1827983 reset_reason=3",
+    "end_info": "INFO mode=ALWAYS source=1 uptime_us=2966984 reset_reason=3"
+  }
+]

@@ -1,0 +1,7 @@
+# The rehearsal of the secure build: everything in sdkconfig.secure, with VIRTUAL eFuses kept in the
+# efuse_em partition instead of the chip's. Nothing is burned and the flash is not really encrypted (ESP-IDF
+# says so at every start): it tests the whole procedure on a real board, and flashing the normal build
+# afterwards (with the flash erased) undoes it. Never for a real wallet.
+CONFIG_EFUSE_VIRTUAL=y
+CONFIG_EFUSE_VIRTUAL_KEEP_IN_FLASH=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions-rehearsal.csv"

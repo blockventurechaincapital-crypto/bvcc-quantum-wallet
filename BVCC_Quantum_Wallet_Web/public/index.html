@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>BVCC Quantum Wallet | USB Console</title>
+  <link rel="icon" href="/bvcc-mark.png" type="image/png">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="importmap" nonce="__IMPORT_MAP_NONCE__">
+    {
+      "imports": {
+        "@noble/post-quantum/": "/vendor/post-quantum/",
+        "@noble/curves/": "/vendor/curves/",
+        "@noble/hashes/": "/vendor/hashes/",
+        "@noble/ciphers/": "/vendor/ciphers/"
+      }
+    }
+  </script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="brand-mark"><img src="/bvcc-mark.png" width="30" height="29" alt=""></span>
+        <span>BVCC Quantum Wallet</span>
+      </div>
+      <span class="release">v1.0</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">USB signing console</h1>
+        <p>Approve on your hardware wallet. Verify every ML-DSA-65 signature in this browser.</p>
+      </div>
+      <div class="connection">
+        <span id="connection-state" class="connection-state" data-state="offline" role="status">Disconnected</span>
+        <button id="connect-wallet" type="button" class="primary" disabled>Connect wallet</button>
+        <button id="disconnect-wallet" type="button" class="secondary" hidden>Disconnect</button>
+      </div>
+    </section>
+
+    <noscript><p class="notice" data-kind="error">Enable JavaScript to use Web Serial and verify signatures.</p></noscript>
+
+    <div class="workspace">
+      <section class="panel signing" aria-labelledby="signing-heading">
+        <h2 id="signing-heading">Sign a message (dApp sign-in)</h2>
+        <form id="sign-form">
+          <div class="field-header">
+            <label for="message">Message</label>
+            <span id="byte-count" class="byte-count">0 / 1024 bytes</span>
+          </div>
+          <textarea id="message" rows="4" maxlength="1024" placeholder="Enter a test message"
+            spellcheck="false" autocapitalize="off" autocomplete="off"
+            aria-describedby="message-rule message-error"></textarea>
+          <p id="message-rule" class="muted rule">personal_sign for this key's wallet on Arbitrum Sepolia: up to 1,024 bytes. The wallet shows the full text (non-text in hex).</p>
+          <p id="message-error" class="field-error" hidden></p>
+          <div class="sign-actions">
+            <button id="sign-request" class="primary" type="submit" disabled>Request signature</button>
+            <span id="sign-guidance" class="muted">Connect your wallet to begin.</span>
+          </div>
+        </form>
+
+        <div id="notice" class="notice" role="status" hidden>
+          <strong id="notice-title"></strong>
+          <p id="notice-detail"></p>
+        </div>
+
+        <details id="signed-record" class="data-details" hidden>
+          <summary>Verified signature record</summary>
+          <button type="button" id="copy-record" class="secondary small">Copy record</button>
+          <pre id="record-json" tabindex="0"></pre>
+        </details>
+      </section>
+
+      <section class="panel device" aria-labelledby="device-heading">
+        <h2 id="device-heading">Hardware wallet</h2>
+        <dl class="facts">
+          <div><dt>Device state</dt><dd id="device-state">Disconnected</dd></div>
+          <div><dt>Firmware</dt><dd id="firmware-version">—</dd></div>
+          <div><dt>Serial link</dt><dd>USB · 115200 baud</dd></div>
+        </dl>
+        <p id="device-guidance" class="muted device-guidance">Select the CH340 serial port in the browser picker.</p>
+        <div class="fingerprint">
+          <div class="field-header">
+            <h3>Public key fingerprint</h3>
+            <span id="identity-status" class="identity-status">Waiting</span>
+          </div>
+          <code id="fingerprint">—</code>
+          <p class="muted rule">SHA-256 · compare it with SETTINGS &gt; INFO on the wallet</p>
+        </div>
+        <details id="public-key" class="data-details" hidden>
+          <summary>Public key · 1,952 bytes</summary>
+          <button type="button" id="copy-key" class="secondary small">Copy public key</button>
+          <pre id="public-key-hex" tabindex="0"></pre>
+        </details>
+      </section>
+    </div>
+
+    <section class="onchain" aria-labelledby="onchain-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="onchain-heading">ERC-4337 wallet</h2>
+          <p class="muted rule">Ethereum (1), Arbitrum One (42161), Base (8453), BNB Chain (56), Polygon (137), Arbitrum Sepolia (421614) and Anvil (31337). Load the files written by the
+            BVCC_Quantum_Wallet_Account scripts; save the signed files for the next script. This page never
+            contacts a network.</p>
+        </div>
+      </div>
+      <div class="onchain-grid">
+        <section class="panel" aria-labelledby="bind-heading">
+          <h2 id="bind-heading">Create wallet</h2>
+          <div class="field-header">
+            <label for="deployment-json">Deployment file</label>
+            <button type="button" id="load-deployment" class="secondary small">Load file</button>
+          </div>
+          <input type="file" id="deployment-file" accept=".json,application/json" hidden>
+          <textarea id="deployment-json" rows="3" spellcheck="false" autocomplete="off"
+            placeholder="evidence/deployment-&lt;chainId&gt;.json from script/Deploy.s.sol"
+            aria-describedby="deployment-error"></textarea>
+          <p id="deployment-error" class="field-error" hidden></p>
+          <dl id="bind-facts" class="facts" hidden>
+            <div><dt>Network</dt><dd id="bind-network"></dd></div>
+            <div><dt>Factory</dt><dd id="bind-factory" class="mono"></dd></div>
+            <div><dt>Implementation</dt><dd id="bind-implementation" class="mono"></dd></div>
+            <div><dt>Account</dt><dd id="bind-account"></dd></div>
+            <div><dt>Wallet address</dt><dd id="bind-wallet" class="mono"></dd></div>
+          </dl>
+          <div class="sign-actions">
+            <button id="bind-request" class="primary" type="button" disabled>Confirm on wallet</button>
+            <span id="bind-guidance" class="muted"></span>
+          </div>
+          <details id="binding-record" class="data-details" hidden>
+            <summary>Verified wallet binding</summary>
+            <button type="button" id="copy-binding" class="secondary small">Copy</button>
+            <button type="button" id="save-binding" class="secondary small">Save wallet-binding.json</button>
+            <pre id="binding-json" tabindex="0"></pre>
+          </details>
+        </section>
+
+        <section class="panel" aria-labelledby="uop-heading">
+          <h2 id="uop-heading">Sign UserOperation</h2>
+          <div class="field-header">
+            <label for="request-json">Request file</label>
+            <button type="button" id="load-request" class="secondary small">Load file</button>
+          </div>
+          <input type="file" id="request-file" accept=".json,application/json" hidden>
+          <textarea id="request-json" rows="3" spellcheck="false" autocomplete="off"
+            placeholder="evidence/userop-request-&lt;chainId&gt;-&lt;nonce&gt;.json from PrepareUserOp"
+            aria-describedby="request-error"></textarea>
+          <p id="request-error" class="field-error" hidden></p>
+          <div id="uop-screens" class="device-screens" role="group" aria-label="Wallet screens, in order" hidden></div>
+          <p id="uop-warning" class="field-warning" hidden></p>
+          <div class="sign-actions">
+            <button id="uop-request" class="primary" type="button" disabled>Review on wallet</button>
+            <span id="uop-guidance" class="muted"></span>
+          </div>
+          <details id="userop-record" class="data-details" hidden>
+            <summary>Verified signed UserOperation</summary>
+            <button type="button" id="copy-userop" class="secondary small">Copy</button>
+            <button type="button" id="save-userop" class="secondary small">Save signed file</button>
+            <pre id="userop-json" tabindex="0"></pre>
+          </details>
+        </section>
+      </div>
+      <div id="onchain-notice" class="notice" role="status" hidden>
+        <strong id="onchain-title"></strong>
+        <p id="onchain-detail"></p>
+      </div>
+    </section>
+
+    <section class="panel serial-panel" aria-labelledby="serial-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="serial-heading">Serial activity</h2>
+          <p class="muted rule">Command types, status events and response sizes.</p>
+        </div>
+        <button id="clear-log" class="secondary small" type="button" disabled>Clear log</button>
+      </div>
+      <div id="serial-log" class="serial-log" role="log" aria-label="Serial activity" tabindex="0">
+        <p id="empty-log" class="muted">Waiting for a USB connection.</p>
+        <ol id="log-entries"></ol>
+      </div>
+    </section>
+    <p id="copy-feedback" class="sr-only" role="status"></p>
+  </main>
+</body>
+</html>

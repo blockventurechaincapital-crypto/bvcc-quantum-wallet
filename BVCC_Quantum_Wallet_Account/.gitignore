@@ -1,0 +1,6 @@
+out/
+cache/
+broadcast/
+tools/node_modules
+# Written by `forge test` (test/Gas.t.sol)
+evidence/gas-report*.json

@@ -1,0 +1,27 @@
+# The secure build (firmware 1.4; the 2.8-inch board since 1.4.7): bash build.sh <chip> secure (or rehearsal).
+# See README.md. sdkconfig.secure.<chip> holds what differs between the two chips.
+#
+# Secure boot V2: the ROM checks the bootloader and the bootloader checks the app, both signed with RSA-3072.
+# On the first start the bootloader burns the digests of the keys that signed it: on the ESP32-S3 BVCC's main key
+# and its two reserve keys (it revokes any slot left empty), on the ESP32, which holds one digest, the main key. Images are built unsigned and signed offline.
+CONFIG_SECURE_BOOT=y
+CONFIG_SECURE_BOOT_V2_ENABLED=y
+CONFIG_SECURE_SIGNED_APPS_RSA_SCHEME=y
+# CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES is not set
+
+# Flash encryption (the key generated on the chip and never readable), installed in DEVELOPMENT mode: the ROM
+# download mode stays, and it can still write images it encrypts itself, so the board can be re-flashed over USB
+# with signed images. SEAL BOARD (1.4.7) closes that from the board's own menu (release mode).
+CONFIG_SECURE_FLASH_ENC_ENABLED=y
+CONFIG_SECURE_FLASH_ENCRYPTION_MODE_DEVELOPMENT=y
+CONFIG_SECURE_INSECURE_ALLOW_DL_MODE=y
+
+# The vault, the PIN attempts and the contacts live in NVS: NVS encryption, with its keys in the nvs_keys
+# partition, which flash encryption protects.
+CONFIG_NVS_ENCRYPTION=y
+CONFIG_NVS_SEC_KEY_PROTECT_USING_FLASH_ENC=y
+
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions-secure.csv"
+
+# The secure bootloader and its signature sector need more than 32 KB.
+CONFIG_PARTITION_TABLE_OFFSET=0x10000

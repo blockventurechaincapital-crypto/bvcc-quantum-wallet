@@ -1,0 +1,2 @@
+# XTS-AES-128: one eFuse key block (the ESP32 has a single scheme and no choice).
+CONFIG_SECURE_FLASH_ENCRYPTION_AES128=y

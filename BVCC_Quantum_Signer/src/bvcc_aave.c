@@ -1,0 +1,312 @@
+// What a call to Aave V3 does to the wallet that makes it. Mirrors aave.js (see bvcc_aave.h).
+#include "bvcc_aave.h"
+
+#include <string.h>
+
+/* aave.js AAVE_MARKETS: the Pool, the WrappedTokenGateway and the wrapped native coin's variable
+ * debt token of each chain (checked on chain on 2026-12-17). */
+typedef struct {
+    uint64_t chain;
+    uint8_t pool[20], gateway[20], debt[20];
+    const char *debt_symbol;
+} aave_market;
+static const aave_market MARKETS[] = {
+    {1u, {0x87, 0x87, 0x0b, 0xca, 0x3f, 0x3f, 0xd6, 0x33, 0x5c, 0x3f, 0x4c, 0xe8, 0x39, 0x2d, 0x69, 0x35, 0x0b, 0x4f, 0xa4, 0xe2}, {0xd0, 0x16, 0x07, 0xc3, 0xc5, 0xec, 0xab, 0xa3, 0x94, 0xd8, 0xbe, 0x37, 0x7a, 0x08, 0x59, 0x01, 0x49, 0x32, 0x57, 0x22}, {0xea, 0x51, 0xd7, 0x85, 0x3e, 0xef, 0xb3, 0x2b, 0x6e, 0xe0, 0x6b, 0x1c, 0x12, 0xe6, 0xdc, 0xca, 0x88, 0xbe, 0x0f, 0xfe}, "variableDebtEthWETH"},
+    {42161u, {0x79, 0x4a, 0x61, 0x35, 0x8d, 0x68, 0x45, 0x59, 0x4f, 0x94, 0xdc, 0x1d, 0xb0, 0x2a, 0x25, 0x2b, 0x5b, 0x48, 0x14, 0xad}, {0x52, 0x83, 0xbe, 0xce, 0xd7, 0xad, 0xf6, 0xd0, 0x03, 0x22, 0x5c, 0x13, 0x89, 0x6e, 0x53, 0x6f, 0x2d, 0x42, 0x64, 0xff}, {0x0c, 0x84, 0x33, 0x1e, 0x39, 0xd6, 0x65, 0x8c, 0xd6, 0xe6, 0xb9, 0xba, 0x04, 0x73, 0x6c, 0xc4, 0xc4, 0x73, 0x43, 0x51}, "variableDebtArbWETH"},
+    {8453u, {0xa2, 0x38, 0xdd, 0x80, 0xc2, 0x59, 0xa7, 0x2e, 0x81, 0xd7, 0xe4, 0x66, 0x4a, 0x98, 0x01, 0x59, 0x3f, 0x98, 0xd1, 0xc5}, {0xa0, 0xd9, 0xc1, 0xe9, 0xe4, 0x8c, 0xa3, 0x0c, 0x8d, 0x8c, 0x3b, 0x5d, 0x69, 0xff, 0x5d, 0xc1, 0xf6, 0xdf, 0xfc, 0x24}, {0x24, 0xe6, 0xe0, 0x79, 0x5b, 0x3c, 0x7c, 0x71, 0xd9, 0x65, 0xfc, 0xc4, 0xf3, 0x71, 0x80, 0x3d, 0x1c, 0x1d, 0xca, 0x1e}, "variableDebtBasWETH"},
+    {56u, {0x68, 0x07, 0xdc, 0x92, 0x38, 0x06, 0xfe, 0x8f, 0xd1, 0x34, 0x33, 0x8e, 0xab, 0xca, 0x50, 0x99, 0x79, 0xa7, 0xe0, 0xcb}, {0x0c, 0x2c, 0x95, 0xb2, 0x45, 0x29, 0x66, 0x4f, 0xe5, 0x5d, 0x44, 0x37, 0xd7, 0xa3, 0x11, 0x75, 0xcf, 0xe6, 0xc4, 0xf7}, {0x0e, 0x76, 0x41, 0x4d, 0x43, 0x3d, 0xdf, 0xe8, 0x00, 0x4d, 0x2a, 0x75, 0x05, 0xd2, 0x18, 0x87, 0x48, 0x75, 0xa9, 0x96}, "variableDebtBnbWBNB"},
+    {137u, {0x79, 0x4a, 0x61, 0x35, 0x8d, 0x68, 0x45, 0x59, 0x4f, 0x94, 0xdc, 0x1d, 0xb0, 0x2a, 0x25, 0x2b, 0x5b, 0x48, 0x14, 0xad}, {0xbc, 0x30, 0x20, 0x53, 0xdb, 0x3a, 0xa5, 0x14, 0xa3, 0xc8, 0x6b, 0x92, 0x21, 0x08, 0x2f, 0x16, 0x2b, 0x91, 0xad, 0x63}, {0x4a, 0x1c, 0x3a, 0xd6, 0xed, 0x28, 0xa6, 0x36, 0xee, 0x17, 0x51, 0xc6, 0x90, 0x71, 0xf6, 0xbe, 0x75, 0xde, 0xb8, 0xb8}, "variableDebtPolWMATIC"},
+    {421614u, {0xbf, 0xc9, 0x1d, 0x59, 0xfd, 0xaa, 0x13, 0x4a, 0x4e, 0xd4, 0x5f, 0x7b, 0x58, 0x4c, 0xaf, 0x96, 0xd7, 0x79, 0x2e, 0xff}, {0x20, 0x04, 0x0a, 0x64, 0x61, 0x25, 0x55, 0x04, 0x23, 0x35, 0x92, 0x6d, 0x72, 0xb4, 0xe5, 0xf6, 0x67, 0xa6, 0x7f, 0xa1}, {0x37, 0x2e, 0xb4, 0x64, 0x29, 0x6d, 0x8d, 0x78, 0xac, 0xaa, 0x46, 0x2b, 0x41, 0xea, 0xaf, 0x2d, 0x36, 0x63, 0xda, 0xd3}, "variableDebtArbSepWETH"},
+};
+
+/* aave.js ARBITRUM_RESERVES: the reserve of each id of the Arbitrum One Pool (2026-12-17). */
+static const uint8_t ARBITRUM_RESERVES[][20] = {
+    {0xda, 0x10, 0x00, 0x9c, 0xbd, 0x5d, 0x07, 0xdd, 0x0c, 0xec, 0xc6, 0x61, 0x61, 0xfc, 0x93, 0xd7, 0xc9, 0x00, 0x0d, 0xa1},
+    {0xf9, 0x7f, 0x4d, 0xf7, 0x51, 0x17, 0xa7, 0x8c, 0x1a, 0x5a, 0x0d, 0xbb, 0x81, 0x4a, 0xf9, 0x24, 0x58, 0x53, 0x9f, 0xb4},
+    {0xff, 0x97, 0x0a, 0x61, 0xa0, 0x4b, 0x1c, 0xa1, 0x48, 0x34, 0xa4, 0x3f, 0x5d, 0xe4, 0x53, 0x3e, 0xbd, 0xdb, 0x5c, 0xc8},
+    {0x2f, 0x2a, 0x25, 0x43, 0xb7, 0x6a, 0x41, 0x66, 0x54, 0x9f, 0x7a, 0xab, 0x2e, 0x75, 0xbe, 0xf0, 0xae, 0xfc, 0x5b, 0x0f},
+    {0x82, 0xaf, 0x49, 0x44, 0x7d, 0x8a, 0x07, 0xe3, 0xbd, 0x95, 0xbd, 0x0d, 0x56, 0xf3, 0x52, 0x41, 0x52, 0x3f, 0xba, 0xb1},
+    {0xfd, 0x08, 0x6b, 0xc7, 0xcd, 0x5c, 0x48, 0x1d, 0xcc, 0x9c, 0x85, 0xeb, 0xe4, 0x78, 0xa1, 0xc0, 0xb6, 0x9f, 0xcb, 0xb9},
+    {0xba, 0x5d, 0xdd, 0x1f, 0x9d, 0x7f, 0x57, 0x0d, 0xc9, 0x4a, 0x51, 0x47, 0x9a, 0x00, 0x0e, 0x3b, 0xce, 0x96, 0x71, 0x96},
+    {0xd2, 0x2a, 0x58, 0xf7, 0x9e, 0x94, 0x81, 0xd1, 0xa8, 0x8e, 0x00, 0xc3, 0x43, 0x88, 0x5a, 0x58, 0x8b, 0x34, 0xb6, 0x8b},
+    {0x59, 0x79, 0xd7, 0xb5, 0x46, 0xe3, 0x8e, 0x41, 0x4f, 0x7e, 0x98, 0x22, 0x51, 0x4b, 0xe4, 0x43, 0xa4, 0x80, 0x05, 0x29},
+    {0x3f, 0x56, 0xe0, 0xc3, 0x6d, 0x27, 0x53, 0x67, 0xb8, 0xc5, 0x02, 0x09, 0x0e, 0xdf, 0x38, 0x28, 0x9b, 0x3d, 0xea, 0x0d},
+    {0xec, 0x70, 0xdc, 0xb4, 0xa1, 0xef, 0xa4, 0x6b, 0x8f, 0x2d, 0x97, 0xc3, 0x10, 0xc9, 0xc4, 0x79, 0x0b, 0xa5, 0xff, 0xa8},
+    {0x93, 0xb3, 0x46, 0xb6, 0xbc, 0x25, 0x48, 0xda, 0x6a, 0x1e, 0x7d, 0x98, 0xe9, 0xa4, 0x21, 0xb4, 0x25, 0x41, 0x42, 0x5b},
+    {0xaf, 0x88, 0xd0, 0x65, 0xe7, 0x7c, 0x8c, 0xc2, 0x23, 0x93, 0x27, 0xc5, 0xed, 0xb3, 0xa4, 0x32, 0x26, 0x8e, 0x58, 0x31},
+    {0x17, 0xfc, 0x00, 0x2b, 0x46, 0x6e, 0xec, 0x40, 0xda, 0xe8, 0x37, 0xfc, 0x4b, 0xe5, 0xc6, 0x79, 0x93, 0xdd, 0xbd, 0x6f},
+    {0x91, 0x2c, 0xe5, 0x91, 0x44, 0x19, 0x1c, 0x12, 0x04, 0xe6, 0x45, 0x59, 0xfe, 0x82, 0x53, 0xa0, 0xe4, 0x9e, 0x65, 0x48},
+    {0x35, 0x75, 0x10, 0x07, 0xa4, 0x07, 0xca, 0x6f, 0xef, 0xfe, 0x80, 0xb3, 0xcb, 0x39, 0x77, 0x36, 0xd2, 0xcf, 0x4d, 0xbe},
+    {0x7d, 0xff, 0x72, 0x69, 0x3f, 0x6a, 0x41, 0x49, 0xb1, 0x7e, 0x7c, 0x63, 0x14, 0x65, 0x5f, 0x6a, 0x9f, 0x7c, 0x8b, 0x33},
+    {0x24, 0x16, 0x09, 0x2f, 0x14, 0x33, 0x78, 0x75, 0x0b, 0xb2, 0x9b, 0x79, 0xed, 0x96, 0x1a, 0xb1, 0x95, 0xcc, 0xee, 0xa5},
+    {0x41, 0x86, 0xbf, 0xc7, 0x6e, 0x2e, 0x23, 0x75, 0x23, 0xcb, 0xc3, 0x0f, 0xd2, 0x20, 0xfe, 0x05, 0x51, 0x56, 0xb4, 0x1f},
+    {0x6c, 0x84, 0xa8, 0xf1, 0xc2, 0x91, 0x08, 0xf4, 0x7a, 0x79, 0x96, 0x4b, 0x5f, 0xe8, 0x88, 0xd4, 0xf4, 0xd0, 0xde, 0x40},
+    {0x00, 0x4b, 0x50, 0x68, 0x65, 0x40, 0x98, 0x77, 0xc9, 0xfa, 0x29, 0xbf, 0xb1, 0xeb, 0xa9, 0x29, 0x98, 0x4b, 0x9b, 0xbc},
+};
+#define RESERVE_COUNT (sizeof(ARBITRUM_RESERVES) / sizeof(ARBITRUM_RESERVES[0]))
+#define COMPACT_CHAIN 42161u
+
+#define SEL_SUPPLY 0x617ba037u
+#define SEL_SUPPLY_PERMIT 0x02c205f0u
+#define SEL_WITHDRAW 0x69328decu
+#define SEL_BORROW 0xa415bcadu
+#define SEL_REPAY 0x573ade81u
+#define SEL_REPAY_PERMIT 0xee3e210bu
+#define SEL_REPAY_ATOKENS 0x2dad97d4u
+#define SEL_COLLATERAL 0x5a3b74b9u
+#define SEL_EMODE 0x28530a47u
+#define SEL_C_SUPPLY 0xf7a73840u
+#define SEL_C_SUPPLY_PERMIT 0x680dd47cu
+#define SEL_C_WITHDRAW 0x8e19899eu
+#define SEL_C_BORROW 0xd5eed868u
+#define SEL_C_REPAY 0x563dd613u
+#define SEL_C_REPAY_PERMIT 0x94b576deu
+#define SEL_C_REPAY_ATOKENS 0xdc7c0bffu
+#define SEL_C_COLLATERAL 0x4d013f03u
+#define SEL_DEPOSIT_ETH 0x474cf53du
+#define SEL_WITHDRAW_ETH 0x80500d20u
+#define SEL_BORROW_ETH 0xe74f7b85u
+#define SEL_BORROW_ETH_MODE 0x66514c97u
+#define SEL_REPAY_ETH 0xbcc3c255u
+#define SEL_REPAY_ETH_MODE 0x02c5fcf8u
+#define SEL_APPROVE_DELEGATION 0xc04a8a10u
+
+static const aave_market *market(uint64_t chain_id) {
+    for (size_t i = 0; i < sizeof(MARKETS) / sizeof(MARKETS[0]); i++) {
+        if (MARKETS[i].chain == chain_id) return &MARKETS[i];
+    }
+    return NULL;
+}
+
+int bvcc_aave_role(uint64_t chain_id, const uint8_t address[20]) {
+    const aave_market *m = market(chain_id);
+    if (!m) return 0;
+    if (memcmp(address, m->pool, 20) == 0) return BVCC_AAVE_POOL;
+    if (memcmp(address, m->gateway, 20) == 0) return BVCC_AAVE_GATEWAY;
+    if (memcmp(address, m->debt, 20) == 0) return BVCC_AAVE_DEBT;
+    return 0;
+}
+
+const char *bvcc_aave_debt_symbol(uint64_t chain_id) {
+    const aave_market *m = market(chain_id);
+    return m ? m->debt_symbol : NULL;
+}
+
+static int zero(const uint8_t *p, size_t n) {
+    for (size_t i = 0; i < n; i++) {
+        if (p[i]) return 0;
+    }
+    return 1;
+}
+
+/* Argument word i (after the selector). */
+#define ARG(i) (data + 4 + 32 * (i))
+
+/* A word below 2^bits (bits a multiple of 8, or 1). */
+static int fits(const uint8_t w[32], unsigned bits) {
+    if (bits == 1) return zero(w, 31) && w[31] <= 1;
+    return zero(w, 32 - bits / 8);
+}
+static int address_of(const uint8_t w[32], uint8_t out[20]) {
+    if (!zero(w, 12)) return 0;
+    memcpy(out, w + 12, 20);
+    return 1;
+}
+static int is_self(const uint8_t w[32], const uint8_t self[20]) {
+    return zero(w, 12) && memcmp(w + 12, self, 20) == 0;
+}
+static int is_variable(const uint8_t w[32]) { return zero(w, 31) && w[31] == 2; }
+static int is_max(const uint8_t w[32]) {
+    for (unsigned i = 0; i < 32; i++) {
+        if (w[i] != 0xff) return 0;
+    }
+    return 1;
+}
+
+/* A compact L2Pool argument: every bit from `used` up is zero, and the reserve id is known. */
+static int packed(const uint8_t w[32], unsigned used, bvcc_aave *out) {
+    const unsigned whole = 32 - (used + 7) / 8; /* bytes wholly above the used bits */
+    if (!zero(w, whole)) return 0;
+    if (used % 8 && (w[whole] >> (used % 8))) return 0;
+    const unsigned id = ((unsigned)w[30] << 8) | w[31];
+    if (id >= RESERVE_COUNT) return 0;
+    out->has_asset = 1;
+    memcpy(out->asset, ARBITRUM_RESERVES[id], 20);
+    memset(out->amount, 0, 32);
+    memcpy(out->amount + 16, w + 14, 16); /* bits 16 to 143 */
+    out->compact = 1;
+    return 1;
+}
+/* A compact amount of 2^128 - 1 means everything (withdraw, repay). */
+static void compact_all(bvcc_aave *out) {
+    int max = 1;
+    for (unsigned i = 16; i < 32; i++) max &= out->amount[i] == 0xff;
+    if (max) {
+        memset(out->amount, 0xff, 32);
+        out->all = 1;
+    }
+}
+
+static int gateway_call(uint32_t selector, const uint8_t *data, size_t len, const uint8_t value[32], const aave_market *m,
+                        const uint8_t self[20], bvcc_aave *out) {
+    const int has_value = !zero(value, 32);
+    if (len < 4 + 32 || !zero(ARG(0), 12) || memcmp(ARG(0) + 12, m->pool, 20) != 0) return 0;
+    out->native = 1;
+    switch (selector) {
+    case SEL_DEPOSIT_ETH:
+        if (len != 4 + 3 * 32 || !is_self(ARG(1), self) || !fits(ARG(2), 16) || !has_value) return 0;
+        out->action = BVCC_AAVE_SUPPLY;
+        memcpy(out->amount, value, 32);
+        memcpy(out->sent, value, 32);
+        return 1;
+    case SEL_WITHDRAW_ETH:
+        if (len != 4 + 3 * 32 || !is_self(ARG(2), self) || has_value) return 0;
+        out->action = BVCC_AAVE_WITHDRAW;
+        memcpy(out->amount, ARG(1), 32);
+        out->all = (uint8_t)is_max(ARG(1));
+        return 1;
+    case SEL_BORROW_ETH:
+    case SEL_BORROW_ETH_MODE: {
+        const int mode = selector == SEL_BORROW_ETH_MODE;
+        if (len != 4 + (mode ? 4u : 3u) * 32) return 0;
+        if ((mode && !is_variable(ARG(2))) || !fits(ARG(mode ? 3 : 2), 16) || has_value) return 0;
+        out->action = BVCC_AAVE_BORROW;
+        memcpy(out->amount, ARG(1), 32);
+        return 1;
+    }
+    case SEL_REPAY_ETH:
+    case SEL_REPAY_ETH_MODE: {
+        const int mode = selector == SEL_REPAY_ETH_MODE;
+        if (len != 4 + (mode ? 4u : 3u) * 32) return 0;
+        if ((mode && !is_variable(ARG(2))) || !is_self(ARG(mode ? 3 : 2), self) || !has_value) return 0;
+        out->action = BVCC_AAVE_REPAY;
+        memcpy(out->amount, ARG(1), 32);
+        out->all = (uint8_t)is_max(ARG(1));
+        memcpy(out->sent, value, 32);
+        return 1;
+    }
+    default:
+        return 0;
+    }
+}
+
+int bvcc_aave_decode(const uint8_t *data, size_t len, const uint8_t value[32], uint64_t chain_id, uint8_t role,
+                     const uint8_t self[20], bvcc_aave *out) {
+    memset(out, 0, sizeof(*out));
+    const aave_market *m = market(chain_id);
+    if (!m || !role || len < 4) return 0;
+    const uint32_t selector = ((uint32_t)data[0] << 24) | ((uint32_t)data[1] << 16) | ((uint32_t)data[2] << 8) | data[3];
+    const int has_value = !zero(value, 32);
+    if (role == BVCC_AAVE_DEBT) {
+        if (selector != SEL_APPROVE_DELEGATION || has_value || len != 4 + 2 * 32) return 0;
+        if (!address_of(ARG(0), out->delegatee)) return 0;
+        out->action = BVCC_AAVE_DELEGATE;
+        memcpy(out->amount, ARG(1), 32);
+        return 1;
+    }
+    if (role == BVCC_AAVE_GATEWAY) return gateway_call(selector, data, len, value, m, self, out);
+    if (has_value) return 0;
+    switch (selector) {
+    case SEL_SUPPLY:
+    case SEL_SUPPLY_PERMIT: {
+        const int permit = selector == SEL_SUPPLY_PERMIT;
+        if (len != 4 + (permit ? 8u : 4u) * 32) return 0;
+        if (!address_of(ARG(0), out->asset) || !is_self(ARG(2), self) || !fits(ARG(3), 16)) return 0;
+        if (permit && !fits(ARG(5), 8)) return 0;
+        out->action = BVCC_AAVE_SUPPLY;
+        out->has_asset = 1;
+        out->permit = (uint8_t)permit;
+        memcpy(out->amount, ARG(1), 32);
+        return 1;
+    }
+    case SEL_WITHDRAW:
+        if (len != 4 + 3 * 32 || !address_of(ARG(0), out->asset) || !is_self(ARG(2), self)) return 0;
+        out->action = BVCC_AAVE_WITHDRAW;
+        out->has_asset = 1;
+        memcpy(out->amount, ARG(1), 32);
+        out->all = (uint8_t)is_max(ARG(1));
+        return 1;
+    case SEL_BORROW:
+        if (len != 4 + 5 * 32 || !address_of(ARG(0), out->asset) || !is_variable(ARG(2)) || !fits(ARG(3), 16) ||
+            !is_self(ARG(4), self)) return 0;
+        out->action = BVCC_AAVE_BORROW;
+        out->has_asset = 1;
+        memcpy(out->amount, ARG(1), 32);
+        return 1;
+    case SEL_REPAY:
+    case SEL_REPAY_PERMIT: {
+        const int permit = selector == SEL_REPAY_PERMIT;
+        if (len != 4 + (permit ? 8u : 4u) * 32) return 0;
+        if (!address_of(ARG(0), out->asset) || !is_variable(ARG(2)) || !is_self(ARG(3), self)) return 0;
+        if (permit && !fits(ARG(5), 8)) return 0;
+        out->action = BVCC_AAVE_REPAY;
+        out->has_asset = 1;
+        out->permit = (uint8_t)permit;
+        memcpy(out->amount, ARG(1), 32);
+        out->all = (uint8_t)is_max(ARG(1));
+        return 1;
+    }
+    case SEL_REPAY_ATOKENS:
+        if (len != 4 + 3 * 32 || !address_of(ARG(0), out->asset) || !is_variable(ARG(2))) return 0;
+        out->action = BVCC_AAVE_REPAY;
+        out->has_asset = 1;
+        out->with_atokens = 1;
+        memcpy(out->amount, ARG(1), 32);
+        out->all = (uint8_t)is_max(ARG(1));
+        return 1;
+    case SEL_COLLATERAL:
+        if (len != 4 + 2 * 32 || !address_of(ARG(0), out->asset) || !fits(ARG(1), 1)) return 0;
+        out->action = BVCC_AAVE_COLLATERAL;
+        out->has_asset = 1;
+        out->enable = ARG(1)[31];
+        return 1;
+    case SEL_EMODE:
+        if (len != 4 + 32 || !fits(ARG(0), 8)) return 0;
+        out->action = BVCC_AAVE_EMODE;
+        out->category = ARG(0)[31];
+        return 1;
+    default:
+        break;
+    }
+    if (chain_id != COMPACT_CHAIN) return 0;
+    /* Compact calls act for msg.sender: this wallet. Fields from the low bits up (CalldataLogic). */
+    switch (selector) {
+    case SEL_C_SUPPLY:
+        if (len != 4 + 32 || !packed(ARG(0), 160, out)) return 0; /* id, amount, referral */
+        out->action = BVCC_AAVE_SUPPLY;
+        return 1;
+    case SEL_C_SUPPLY_PERMIT:
+        if (len != 4 + 3 * 32 || !packed(ARG(0), 200, out)) return 0; /* + 32-bit deadline, v */
+        out->action = BVCC_AAVE_SUPPLY;
+        out->permit = 1;
+        return 1;
+    case SEL_C_WITHDRAW:
+        if (len != 4 + 32 || !packed(ARG(0), 144, out)) return 0;
+        out->action = BVCC_AAVE_WITHDRAW;
+        compact_all(out);
+        return 1;
+    case SEL_C_BORROW:
+        if (len != 4 + 32 || !packed(ARG(0), 168, out) || ARG(0)[13] != 2) return 0; /* rate mode: bits 144 to 151 */
+        out->action = BVCC_AAVE_BORROW;
+        return 1;
+    case SEL_C_REPAY:
+    case SEL_C_REPAY_ATOKENS:
+    case SEL_C_REPAY_PERMIT: {
+        const int permit = selector == SEL_C_REPAY_PERMIT;
+        if (len != 4 + (permit ? 3u : 1u) * 32 || !packed(ARG(0), permit ? 192 : 152, out) || ARG(0)[13] != 2) return 0;
+        out->action = BVCC_AAVE_REPAY;
+        out->permit = (uint8_t)permit;
+        out->with_atokens = (uint8_t)(selector == SEL_C_REPAY_ATOKENS);
+        compact_all(out);
+        return 1;
+    }
+    case SEL_C_COLLATERAL:
+        if (len != 4 + 32 || !packed(ARG(0), 17, out)) return 0;
+        memset(out->amount, 0, 32);
+        out->action = BVCC_AAVE_COLLATERAL;
+        out->enable = ARG(0)[29] & 1u; /* bit 16 */
+        return 1;
+    default:
+        return 0;
+    }
+}

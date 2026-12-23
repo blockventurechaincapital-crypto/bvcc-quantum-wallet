@@ -1,0 +1,8 @@
+# arduino-esp32 4.0.0 as a component of this build only. The upstream file also pulls Zigbee, RainMaker,
+# Insights, speech recognition, Modbus and other libraries from the component registry; the firmware uses
+# none of them, and selective compilation (sdkconfig.defaults) builds only SPI and Wire.
+description: "Arduino core for ESP32, ESP32-S series of SoCs"
+url: "https://github.com/espressif/arduino-esp32"
+license: "LGPL-2.1"
+dependencies:
+  idf: ">=5.3,<6.2"

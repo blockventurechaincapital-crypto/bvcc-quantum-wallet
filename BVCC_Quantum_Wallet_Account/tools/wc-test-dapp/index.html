@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>BVCC WalletConnect test dApp · Arbitrum Sepolia</title>
+  <style>
+    body { font: 14px/1.45 system-ui, sans-serif; background: #0b0f17; color: #e6e9ef; max-width: 980px; margin: 24px auto; padding: 0 16px; }
+    h1 { font-size: 20px; margin: 0 0 4px; } h2 { font-size: 15px; margin: 22px 0 8px; color: #d4af37; }
+    .muted { color: #8b93a5; } input, textarea { width: 100%; box-sizing: border-box; background: #121826; color: #e6e9ef; border: 1px solid #2a3245; border-radius: 6px; padding: 8px; font: 13px monospace; }
+    button { background: #1b2233; color: #e6e9ef; border: 1px solid #d4af37; border-radius: 6px; padding: 7px 12px; margin: 4px 6px 4px 0; cursor: pointer; }
+    button:disabled { opacity: .4; cursor: default; } .row { display: flex; gap: 8px; align-items: center; }
+    pre { background: #121826; border: 1px solid #2a3245; border-radius: 6px; padding: 10px; white-space: pre-wrap; word-break: break-all; max-height: 520px; overflow: auto; font-size: 12px; }
+    .ok { color: #5ad18a; } .bad { color: #ff7a7a; }
+  </style>
+  <script src="/sign-client.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <h1>BVCC WalletConnect test dApp</h1>
+  <p class="muted">Arbitrum Sepolia (421614). Connects to the BVCC dashboard over WalletConnect and checks every signature on chain.</p>
+
+  <h2>1 · Connect</h2>
+  <label for="project">WalletConnect project ID (the dashboard's NEXT_PUBLIC_WC_PROJECT_ID, or any Reown project ID)</label>
+  <div class="row"><input id="project" autocomplete="off" spellcheck="false"><button id="connect">Connect</button><button id="disconnect" disabled>Disconnect</button></div>
+  <p class="muted">Paste this URI in the dashboard (WalletConnect button, "paste URI"), then approve the session there:</p>
+  <div class="row"><textarea id="uri" rows="2" readonly></textarea><button id="copy" disabled>Copy</button></div>
+  <p id="status" class="muted">Not connected.</p>
+
+  <h2>2 · Signatures</h2>
+  <button data-test="siwe" disabled>Sign-In with Ethereum</button>
+  <button data-test="message" disabled>personal_sign "Hello BVCC"</button>
+  <button data-test="permit2" disabled>Permit2 PermitSingle (1 USDC)</button>
+  <button data-test="permit2612" disabled>EIP-2612 Permit (1 USDC)</button>
+  <button data-test="mail" disabled>Other typed data (Mail): must be refused</button>
+
+  <h2>3 · Transactions</h2>
+  <button data-test="usdcTransfer" disabled>Send 0.1 USDC to 0x…dEaD (decoded)</button>
+  <button data-test="wethDeposit" disabled>WETH deposit 0.00001 ETH (blind call)</button>
+
+  <h2>Log</h2>
+  <pre id="log"></pre>
+</body>
+</html>

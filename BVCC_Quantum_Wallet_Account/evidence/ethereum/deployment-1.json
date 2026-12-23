@@ -1,0 +1,13 @@
+{
+  "accountVersion": "1.0.0",
+  "admin": "0x3145Bd5e2489d8bDdAb17F23F26F07Ac5aD55A4c",
+  "chainId": 1,
+  "entryPoint": "0x433709009B8330FDa32311DF1C2AFA402eD8D009",
+  "factory": "0x6c8DC03e110423a7F9e3379c693E8184a076493F",
+  "factoryCodehash": "0xd30d6390bbe2b42731a07135ea80d512c8f103c7bc4acb5baaf9ccd77b2a570d",
+  "feeWallet": "0x3e3eb089169a7315a994947465ce5f5FC3A307D4",
+  "implementation": "0x8F33388673ac70561F22981E9B981cf890bE6Ceb",
+  "implementationCodehash": "0x935bf0ae397eb49abe0e741cbd58662165792e0fec1880d764022c07fb13e69f",
+  "keyFactory": "0xCaED55D314A5E9B52a6Bf26b11374D31a16feB1D",
+  "signerVerifier": "0x50C47499b075eaB1998FF7F0cFa1dF51940D1900"
+}

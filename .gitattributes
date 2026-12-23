@@ -1,0 +1,4 @@
+# Store every file byte for byte, with no line-ending conversion. Vendored sources and
+# logos are pinned by SHA-256 (vendor/SHA256SUMS, src/qrcodegen/SHA256SUMS,
+# BVCC_Logos/png/SHA256SUMS), and some of them use CRLF line endings.
+* -text

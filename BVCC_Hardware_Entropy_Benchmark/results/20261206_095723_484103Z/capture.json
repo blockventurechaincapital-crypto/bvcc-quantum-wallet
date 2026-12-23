@@ -1,0 +1,17 @@
+[
+  {
+    "file": "rng_always.bin",
+    "mode": "ALWAYS",
+    "blocks": 49024,
+    "bytes": 1568768,
+    "frames_crc_verified": 1532,
+    "sha256": "02194792fa812c9b21eb2d8889775f72eb1849f2da9d2e52903c21521ca244b3",
+    "esp_generation_seconds": 9.963935,
+    "mean_generation_us_per_block": 203.24606315274153,
+    "constant_blocks": 0,
+    "consecutive_repeated_blocks": 0,
+    "wall_seconds": 55.9369999999999,
+    "start_info": "INFO mode=ALWAYS source=1 uptime_us=1826978 reset_reason=3",
+    "end_info": "INFO mode=ALWAYS source=1 uptime_us=57758980 reset_reason=3"
+  }
+]

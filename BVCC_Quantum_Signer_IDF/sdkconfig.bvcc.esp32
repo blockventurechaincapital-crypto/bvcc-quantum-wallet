@@ -1,0 +1,7 @@
+# ESP32-2432S028 (2.8 inch): what the Arduino build flashes (DIO, 40 MHz, 4 MB) and no PSRAM on the board.
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_40M=y
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+# CONFIG_SPIRAM is not set
+# Signed updates use the Secure Boot V2 format, which needs chip revision 3.0 or later (ECO3).
+CONFIG_ESP32_REV_MIN_3=y

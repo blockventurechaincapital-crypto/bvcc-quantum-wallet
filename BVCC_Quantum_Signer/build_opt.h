@@ -1,0 +1,2 @@
+-I"C:/path/to/bvcc-quantum-wallet/BVCC_Quantum_Signer/src/mldsa"
+-I"C:/path/to/bvcc-quantum-wallet/BVCC_Quantum_Signer/src/mldsa/src"

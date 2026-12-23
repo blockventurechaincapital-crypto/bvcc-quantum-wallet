@@ -1,0 +1,36 @@
+{
+  "skale": {
+    "repository": "https://github.com/skalenetwork/mldsa-solidity",
+    "commit": "088fee22dcacfc788fbf79bcc1b62daf4f26a5cf",
+    "license": "MIT",
+    "files": [
+      "MLDSA.sol",
+      "IMLDSAVerifier.sol",
+      "MLDSAKeyFactory.sol",
+      "LICENSE"
+    ],
+    "note": "MLDSA.sol, IMLDSAVerifier.sol and LICENSE are byte-identical to BVCC_Quantum_Wallet_Onchain/vendor/skale (V0.6, CRLF line endings). MLDSAKeyFactory.sol is new in V0.7, from the same commit."
+  },
+  "openzeppelin": {
+    "repository": "https://github.com/OpenZeppelin/openzeppelin-contracts",
+    "tag": "v5.6.1",
+    "commit": "5fd1781b1454fd1ef8e722282f86f9293cacf256",
+    "license": "MIT",
+    "note": "Only the files imported by src/, test/ and script/ (same release as BVCC Smart Wallet V5); V0.8 adds SafeERC20, IERC20, IERC1363 and, for tests, ERC20. V0.10 adds ERC-7739 (draft-ERC7739, draft-ERC7739Utils) and its imports (EIP712, MessageHashUtils, Hashes, Strings, ShortStrings, StorageSlot, SignedMath, IERC5267), fetched from the pinned commit and byte-identical to the BVCC Smart Wallet V5 copy."
+  },
+  "forge-std": {
+    "repository": "https://github.com/foundry-rs/forge-std",
+    "tag": "v1.16.1",
+    "commit": "620536fa5277db4e3fd46772d5cbc1ea0696fb43",
+    "license": "MIT OR Apache-2.0",
+    "note": "Tests and scripts only."
+  },
+  "entryPoint": {
+    "source": "eth_getCode on Arbitrum Sepolia (421614), block 335720106",
+    "address": "0x433709009B8330FDa32311DF1C2AFA402eD8D009",
+    "release": "eth-infinitism/account-abstraction v0.9.0",
+    "runtimeKeccak256": "0x66104e61203e3b9cf29303ececd9367b6329f6caa2bb063361ea75b7b92a7678",
+    "file": "test/fixtures/entrypoint-v0.9.0.json"
+  },
+  "checksums": "vendor/SHA256SUMS (sha256sum -c vendor/SHA256SUMS)"
+}

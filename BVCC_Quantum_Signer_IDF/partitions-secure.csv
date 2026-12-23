@@ -1,0 +1,9 @@
+# The secure build (both boards): the partition table is at 0x10000 (CONFIG_PARTITION_TABLE_OFFSET), since the
+# bootloader with secure boot and flash encryption, and its signature sector, need more than 32 KB.
+# Name,   Type, SubType,  Offset,   Size,     Flags
+nvs,      data, nvs,      0x11000,  0x5000,
+otadata,  data, ota,      0x16000,  0x2000,
+nvs_keys, data, nvs_keys, 0x18000,  0x1000,   encrypted
+app0,     app,  ota_0,    0x20000,  0x140000,
+app1,     app,  ota_1,    0x160000, 0x140000,
+coredump, data, coredump, 0x3F0000, 0x10000,
